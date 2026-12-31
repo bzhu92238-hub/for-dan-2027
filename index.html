@@ -6,18 +6,18 @@
   <title>致丹 · 2027 喵星跨年快递</title>
   <style>
     :root {
-      --bg: #FFF3E6;
-      --surface: #FFFDF9;
-      --surface-warm: #FFF6EB;
-      --bezel-bg: rgba(224, 82, 62, 0.08);
-      --bezel-ring: rgba(224, 82, 62, 0.16);
-      --ink: #38241E;
-      --ink-2: #6E5349;
-      --ink-3: #A08276;
-      --accent: #E0523E;
-      --accent-2: #F07152;
-      --honey: #F5A623;
-      --blush: #FFD6CC;
+      --bg: #FFEAD5;
+      --surface: #FFFBF4;
+      --surface-warm: #FFF0DF;
+      --bezel-bg: rgba(224, 79, 51, 0.11);
+      --bezel-ring: rgba(224, 79, 51, 0.22);
+      --ink: #422318;
+      --ink-2: #7A503E;
+      --ink-3: #A97D6A;
+      --accent: #DF4B32;
+      --accent-2: #F2794B;
+      --honey: #F59E0B;
+      --blush: #FFCBB8;
       --radius-outer: 30px;
       --radius-inner: 24px;
       --ease: cubic-bezier(0.32, 0.72, 0, 1);
@@ -31,22 +31,22 @@
       padding: 0;
       min-height: 100dvh;
       font-family: var(--font);
-      background: var(--bg);
+      background: linear-gradient(180deg, #FFEFDC 0%, #FFE4C9 52%, #FFD9B8 100%);
       color: var(--ink);
       -webkit-font-smoothing: antialiased;
       overflow-x: hidden;
     }
 
-    /* Warm sunlit glow */
+    /* Cozy candlelight & sunset warmth */
     .sun-glow {
       position: fixed;
       inset: 0;
       pointer-events: none;
       z-index: 0;
       background:
-        radial-gradient(ellipse 75% 50% at 50% 0%, rgba(255, 224, 181, 0.65), transparent 70%),
-        radial-gradient(ellipse 55% 45% at 92% 95%, rgba(255, 160, 136, 0.25), transparent 65%),
-        radial-gradient(ellipse 50% 40% at 8% 85%, rgba(245, 166, 35, 0.16), transparent 60%);
+        radial-gradient(ellipse 85% 55% at 50% -5%, rgba(255, 210, 148, 0.85), transparent 72%),
+        radial-gradient(ellipse 65% 50% at 92% 95%, rgba(242, 121, 75, 0.3), transparent 65%),
+        radial-gradient(ellipse 60% 45% at 8% 85%, rgba(245, 158, 11, 0.24), transparent 62%);
     }
 
     .page {
@@ -55,7 +55,7 @@
       max-width: 468px;
       margin: 0 auto;
       min-height: 100dvh;
-      padding: 18px 16px 36px;
+      padding: 18px 16px 104px;
       display: flex;
       flex-direction: column;
       justify-content: center;
@@ -604,17 +604,114 @@
       color: var(--ink-3);
     }
 
-    /* Stage 4: Warm Evening Sparkler Window + Capsule */
+    /* Stage 4: Warm Sunset-Amber Evening Sparkler Window + Capsule */
     .sky-box {
       position: relative;
       width: 100%;
       height: 320px;
       border-radius: 22px;
-      background: radial-gradient(ellipse at 50% 105%, #3B2038 0%, #1C1224 62%, #110B18 100%);
+      background: radial-gradient(ellipse at 50% 108%, #6D3136 0%, #381A28 58%, #21101C 100%);
       overflow: hidden;
       cursor: crosshair;
       margin-top: 14px;
-      box-shadow: inset 0 1px 0 rgba(255, 230, 200, 0.16), 0 14px 32px -12px rgba(28, 18, 36, 0.45);
+      box-shadow: inset 0 1px 0 rgba(255, 225, 185, 0.22), 0 14px 32px -12px rgba(96, 38, 32, 0.42);
+    }
+
+    /* Roaming Click-to-Walk Kitten along bottom of screen */
+    .walker-layer {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 8px;
+      height: 76px;
+      pointer-events: none;
+      z-index: 30;
+    }
+    .walker-cat {
+      position: absolute;
+      bottom: 2px;
+      left: 50%;
+      width: 68px;
+      height: 62px;
+      margin-left: -34px;
+      pointer-events: auto;
+      cursor: pointer;
+      transition: left 0.85s cubic-bezier(0.28, 0.84, 0.42, 1);
+      will-change: left;
+    }
+    .walker-flip {
+      width: 100%;
+      height: 100%;
+      transition: transform 0.18s ease;
+    }
+    .walker-cat.facing-left .walker-flip {
+      transform: scaleX(-1);
+    }
+    .walker-cat.walking .walker-body-g {
+      animation: trotBob 0.26s ease-in-out infinite;
+    }
+    .walker-cat.walking .paw-a {
+      transform-origin: 24px 48px;
+      animation: stepA 0.26s ease-in-out infinite;
+    }
+    .walker-cat.walking .paw-b {
+      transform-origin: 38px 48px;
+      animation: stepB 0.26s ease-in-out infinite;
+    }
+    .walker-cat.happy .walker-eyes { opacity: 0; }
+    .walker-cat.happy .walker-eyes-happy { opacity: 1; }
+    .walker-eyes-happy { opacity: 0; transition: opacity 0.15s ease; }
+    .walker-bubble {
+      position: absolute;
+      bottom: 62px;
+      left: 50%;
+      transform: translateX(-50%) scale(0.9);
+      background: #FFFBF4;
+      color: var(--accent);
+      border: 1.5px solid rgba(223, 75, 50, 0.28);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 11.5px;
+      font-weight: 700;
+      white-space: nowrap;
+      box-shadow: 0 6px 16px rgba(178, 72, 42, 0.18);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s var(--ease);
+    }
+    .walker-cat.show-bubble .walker-bubble {
+      opacity: 1;
+      transform: translateX(-50%) scale(1);
+    }
+    .step-print {
+      position: fixed;
+      bottom: 14px;
+      z-index: 25;
+      pointer-events: none;
+      width: 12px;
+      height: 12px;
+      color: rgba(223, 75, 50, 0.45);
+      animation: printFade 1.2s ease-out forwards;
+    }
+    @keyframes trotBob {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-4px); }
+    }
+    @keyframes stepA {
+      0%, 100% { transform: rotate(-18deg); }
+      50% { transform: rotate(22deg); }
+    }
+    @keyframes stepB {
+      0%, 100% { transform: rotate(22deg); }
+      50% { transform: rotate(-18deg); }
+    }
+    @keyframes printFade {
+      0% { opacity: 0.75; transform: scale(0.9); }
+      100% { opacity: 0; transform: scale(0.6); }
+    }
+    /* Stage 4 sky kitten also smoothly walks left/right when clicking sky */
+    .sky-kitten {
+      transition: left 0.75s cubic-bezier(0.28, 0.84, 0.42, 1);
     }
     #fwCanvas {
       width: 100%;
@@ -1022,7 +1119,7 @@
 
             <div class="sky-box" id="skyBox">
               <canvas id="fwCanvas"></canvas>
-              <svg class="sky-kitten" viewBox="0 0 110 64" fill="none" aria-hidden="true">
+              <svg class="sky-kitten" id="skyKitten" viewBox="0 0 110 64" fill="none" aria-hidden="true">
                 <!-- Swaying tail -->
                 <path class="sky-tail" d="M72 52 C88 50, 95 36, 90 25" stroke="#18101C" stroke-width="6.5" stroke-linecap="round"/>
                 <!-- Kitten back-view body watching fireworks -->
@@ -1078,6 +1175,61 @@
       </div>
     </section>
   </main>
+
+  <!-- Roaming Click-to-Walk Kitten Companion -->
+  <div class="walker-layer" aria-hidden="true">
+    <div class="walker-cat" id="walkerCat" title="点页面任意处，小猫会哒哒哒走过去哦！">
+      <div class="walker-bubble" id="walkerBubble">点哪里我就走到哪里喵～</div>
+      <div class="walker-flip">
+        <svg viewBox="0 0 68 62" width="68" height="62" fill="none">
+          <!-- Ground shadow -->
+          <ellipse cx="34" cy="57" rx="18" ry="3.5" fill="rgba(122, 62, 38, 0.18)"/>
+          <g class="walker-body-g">
+            <!-- Tail -->
+            <path class="cat-tail" d="M16 42 C6 39, 4 28, 9 22" stroke="#EB9858" stroke-width="5.5" stroke-linecap="round"/>
+            <!-- Back & Front Paws -->
+            <g class="paw-a">
+              <rect x="20" y="45" width="7" height="11" rx="3.5" fill="#FDE8D2" stroke="#5A3928" stroke-width="1.8"/>
+              <rect x="38" y="45" width="7" height="11" rx="3.5" fill="#FDE8D2" stroke="#5A3928" stroke-width="1.8"/>
+            </g>
+            <g class="paw-b">
+              <rect x="26" y="46" width="7" height="10" rx="3.5" fill="#F8D4B4" stroke="#5A3928" stroke-width="1.8"/>
+              <rect x="44" y="46" width="7" height="10" rx="3.5" fill="#F8D4B4" stroke="#5A3928" stroke-width="1.8"/>
+            </g>
+            <!-- Chubby walking body -->
+            <ellipse cx="33" cy="40" rx="18" ry="11.5" fill="#FADCC0" stroke="#5A3928" stroke-width="2"/>
+            <!-- Ginger back patch -->
+            <path d="M23 31 Q31 28 36 33 Q30 37 22 35 Z" fill="#F0A868" opacity="0.7"/>
+            <!-- Head (facing right by default) -->
+            <circle cx="46" cy="27" r="13.5" fill="#FDE8D2" stroke="#5A3928" stroke-width="2"/>
+            <!-- Ears -->
+            <path class="cat-ear-l" d="M36 18 L34 8 L43 14 Z" fill="#F2AE72" stroke="#5A3928" stroke-width="1.8" stroke-linejoin="round"/>
+            <path class="cat-ear-r" d="M55 18 L58 8 L49 14 Z" fill="#F2AE72" stroke="#5A3928" stroke-width="1.8" stroke-linejoin="round"/>
+            <!-- Cozy Red Scarf -->
+            <path d="M35 36 Q45 41 55 36" stroke="#DF4B32" stroke-width="5" stroke-linecap="round"/>
+            <path d="M37 37 L33 46" stroke="#DF4B32" stroke-width="4.2" stroke-linecap="round"/>
+            <!-- Rosy Cheeks -->
+            <ellipse cx="40" cy="31" rx="2.5" ry="1.5" fill="#FF948E" opacity="0.8"/>
+            <ellipse cx="55" cy="31" rx="2.5" ry="1.5" fill="#FF948E" opacity="0.8"/>
+            <!-- Normal eyes -->
+            <g class="walker-eyes cat-eyes">
+              <circle cx="43" cy="27" r="2" fill="#422318"/>
+              <circle cx="53" cy="27" r="2" fill="#422318"/>
+              <circle cx="43.6" cy="26.3" r="0.65" fill="#FFFFFF"/>
+              <circle cx="53.6" cy="26.3" r="0.65" fill="#FFFFFF"/>
+            </g>
+            <!-- Happy eyes -->
+            <g class="walker-eyes-happy" stroke="#422318" stroke-width="1.9" stroke-linecap="round">
+              <path d="M40.8 27.5 Q43 24.8 45.2 27.5"/>
+              <path d="M50.8 27.5 Q53 24.8 55.2 27.5"/>
+            </g>
+            <!-- Tiny smile -->
+            <path d="M46 30.5 Q48 32.5 48 30.5 Q48 32.5 50 30.5" stroke="#5A3928" stroke-width="1.5" stroke-linecap="round" fill="none"/>
+          </g>
+        </svg>
+      </div>
+    </div>
+  </div>
 
   <script>
     // ---------- Cute Synth Chime / Meow ----------
@@ -1459,8 +1611,16 @@
     skyBox.addEventListener('click', (e) => {
       if (e.target.id === 'salvoBtn') return;
       const r = skyBox.getBoundingClientRect();
+      const clickX = e.clientX - r.left;
+      const clickY = e.clientY - r.top;
       playTone(540 + Math.random() * 240, 880 + Math.random() * 260, 0.18);
-      launchRocket(e.clientX - r.left, e.clientY - r.top, true);
+      launchRocket(clickX, clickY, true);
+      // Move the sky-watching kitten toward the firework!
+      const skyKitten = document.getElementById('skyKitten');
+      if (skyKitten) {
+        const clamped = Math.max(58, Math.min(r.width - 58, clickX));
+        skyKitten.style.left = clamped + 'px';
+      }
     });
 
     document.getElementById('salvoBtn').addEventListener('click', () => {
@@ -1502,9 +1662,9 @@
         const w = skyBox.clientWidth;
         const h = skyBox.clientHeight;
 
-        // Silky persistence fade for luminous long-exposure trails
+        // Silky persistence fade for luminous long-exposure trails (warm plum-amber)
         fwCtx.globalCompositeOperation = 'source-over';
-        fwCtx.fillStyle = 'rgba(22, 13, 30, 0.18)';
+        fwCtx.fillStyle = 'rgba(42, 19, 32, 0.18)';
         fwCtx.fillRect(0, 0, w, h);
 
         // Subtle twinkling background stars
@@ -1598,6 +1758,101 @@
       requestAnimationFrame(tick);
     }
     tick();
+
+    // ---------- Roaming Click-to-Walk Kitten Controller ----------
+    const walkerCat = document.getElementById('walkerCat');
+    const walkerBubble = document.getElementById('walkerBubble');
+    const walkLines = [
+      '哒哒哒，来找丹啦！',
+      '喵～贴贴！',
+      '2027 一起走花路！',
+      '小猫跟着你走～',
+      '呼噜呼噜，好暖和！'
+    ];
+    let walkerX = Math.round(window.innerWidth * 0.5);
+    let walkIdx = 0;
+    let walkStopTimer = null;
+    let bubbleTimer = null;
+    let pawStepTimer = null;
+
+    function spawnPawPrint(px) {
+      const el = document.createElement('div');
+      el.className = 'step-print';
+      el.style.left = Math.round(px) + 'px';
+      el.innerHTML = '<svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor"><circle cx="7" cy="9" r="2.3"/><circle cx="12" cy="7" r="2.3"/><circle cx="17" cy="9" r="2.3"/><path d="M12 12c-3 0-5.2 2-5.2 4.5 0 1.5 1.1 2.5 2.6 2.5 1 0 1.8-.35 2.6-.35s1.6.35 2.6.35c1.5 0 2.6-1 2.6-2.5 0-2.5-2.2-4.5-5.2-4.5z"/></svg>';
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 1250);
+    }
+
+    function walkCatTo(targetClientX, showMsg = false) {
+      const minX = 44;
+      const maxX = Math.max(minX, window.innerWidth - 44);
+      const nextX = Math.max(minX, Math.min(maxX, targetClientX));
+      const dist = Math.abs(nextX - walkerX);
+
+      if (nextX < walkerX - 6) {
+        walkerCat.classList.add('facing-left');
+      } else if (nextX > walkerX + 6) {
+        walkerCat.classList.remove('facing-left');
+      }
+
+      const dur = Math.min(1.15, Math.max(0.32, dist / 240));
+      walkerCat.style.transitionDuration = dur.toFixed(2) + 's';
+      walkerCat.style.left = Math.round(nextX) + 'px';
+
+      if (dist > 14) {
+        walkerCat.classList.add('walking');
+        clearInterval(pawStepTimer);
+        const startX = walkerX;
+        const steps = Math.max(2, Math.min(6, Math.floor(dist / 42)));
+        let s = 0;
+        pawStepTimer = setInterval(() => {
+          s++;
+          const frac = s / (steps + 1);
+          spawnPawPrint(startX + (nextX - startX) * frac);
+          if (s >= steps) clearInterval(pawStepTimer);
+        }, (dur * 1000) / (steps + 1));
+      }
+
+      walkerX = nextX;
+
+      clearTimeout(walkStopTimer);
+      walkStopTimer = setTimeout(() => {
+        walkerCat.classList.remove('walking');
+        if (showMsg) {
+          walkerCat.classList.add('happy', 'show-bubble');
+          walkerBubble.textContent = walkLines[walkIdx % walkLines.length];
+          walkIdx++;
+          clearTimeout(bubbleTimer);
+          bubbleTimer = setTimeout(() => {
+            walkerCat.classList.remove('happy', 'show-bubble');
+          }, 1600);
+        }
+      }, dur * 1000);
+    }
+
+    // Show welcoming bubble on first load
+    setTimeout(() => {
+      walkerCat.style.left = Math.round(window.innerWidth * 0.5) + 'px';
+      walkerCat.classList.add('show-bubble');
+      bubbleTimer = setTimeout(() => walkerCat.classList.remove('show-bubble'), 2600);
+    }, 500);
+
+    // Walk toward any click/tap across the page!
+    document.addEventListener('pointerdown', (e) => {
+      if (e.target.closest('input, textarea')) return;
+      const isCatSelf = !!e.target.closest('#walkerCat');
+      if (isCatSelf) {
+        playTone(640, 960, 0.2);
+        walkerCat.classList.add('happy', 'show-bubble');
+        walkerBubble.textContent = walkLines[walkIdx % walkLines.length];
+        walkIdx++;
+        clearTimeout(bubbleTimer);
+        bubbleTimer = setTimeout(() => walkerCat.classList.remove('happy', 'show-bubble'), 1600);
+        return;
+      }
+      walkCatTo(e.clientX, true);
+    });
   </script>
 </body>
 </html>
