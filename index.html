@@ -608,13 +608,13 @@
     .sky-box {
       position: relative;
       width: 100%;
-      height: 256px;
-      border-radius: 20px;
-      background: radial-gradient(ellipse at 50% 100%, #4A2838 0%, #26182A 72%);
+      height: 320px;
+      border-radius: 22px;
+      background: radial-gradient(ellipse at 50% 105%, #3B2038 0%, #1C1224 62%, #110B18 100%);
       overflow: hidden;
       cursor: crosshair;
       margin-top: 14px;
-      box-shadow: inset 0 1px 0 rgba(255, 230, 200, 0.15);
+      box-shadow: inset 0 1px 0 rgba(255, 230, 200, 0.16), 0 14px 32px -12px rgba(28, 18, 36, 0.45);
     }
     #fwCanvas {
       width: 100%;
@@ -1272,12 +1272,21 @@
     });
     document.getElementById('toSkyBtn').addEventListener('click', () => { playTone(660, 1046, 0.26); goStage(4); });
 
-    // ---------- Stage 4: Warm Evening Fireworks ----------
+    // ---------- Stage 4: Realistic Hanabi Fireworks (Rockets, Trails, Willow & Double-Ring Blooms) ----------
     const skyBox = document.getElementById('skyBox');
     const fwCanvas = document.getElementById('fwCanvas');
     const fwCtx = fwCanvas.getContext('2d');
+    let rockets = [];
     let particles = [];
-    const sparkColors = ['#FFD166', '#FF8A65', '#FF6B6B', '#FFE8C2', '#FFB5C2', '#FFFFFF'];
+    let skyFlashes = [];
+    let bgStars = [];
+    const palettes = [
+      ['#FFE49E', '#FFB74D', '#FFF7E0'], // Warm Champagne Gold Willow
+      ['#FF8FA3', '#FF5C77', '#FFD6DF'], // Rose Cherry Blossom
+      ['#FFD166', '#FF7F51', '#FFF3D1'], // Sunset Coral Gold
+      ['#A8E6CF', '#FFD3B6', '#FFF9EB'], // Mint Peach Pastel
+      ['#E0C3FC', '#FFB5C2', '#FFFFFF']  // Dreamy Lavender Pink
+    ];
     const wishes = [
       '丹，2027 开心到飞起！',
       '和家里小猫一起健健康康！',
@@ -1288,6 +1297,19 @@
     ];
     let wishIdx = 0;
 
+    function initStars(w, h) {
+      bgStars = [];
+      for (let i = 0; i < 36; i++) {
+        bgStars.push({
+          x: Math.random() * w,
+          y: Math.random() * (h * 0.78),
+          r: 0.6 + Math.random() * 1.1,
+          phase: Math.random() * Math.PI * 2,
+          speed: 0.02 + Math.random() * 0.03
+        });
+      }
+    }
+
     function resizeFW() {
       const rect = skyBox.getBoundingClientRect();
       if (!rect.width || !rect.height) return;
@@ -1295,6 +1317,7 @@
       fwCanvas.width = rect.width * dpr;
       fwCanvas.height = rect.height * dpr;
       fwCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      initStars(rect.width, rect.height);
     }
     window.addEventListener('resize', resizeFW);
 
@@ -1304,51 +1327,145 @@
       el.textContent = wishes[wishIdx % wishes.length];
       wishIdx++;
       const w = skyBox.clientWidth || 360;
-      const h = skyBox.clientHeight || 256;
+      const h = skyBox.clientHeight || 320;
       el.style.left = Math.max(92, Math.min(w - 92, x)) + 'px';
-      el.style.top = Math.max(36, Math.min(h - 46, y)) + 'px';
+      el.style.top = Math.max(38, Math.min(h - 74, y)) + 'px';
       skyBox.appendChild(el);
-      setTimeout(() => el.remove(), 2250);
+      setTimeout(() => el.remove(), 2300);
     }
 
-    function burst(x, y, withText = true) {
-      const base = sparkColors[Math.floor(Math.random() * sparkColors.length)];
-      for (let i = 0; i < 40; i++) {
-        const angle = (Math.PI * 2 * i) / 40 + (Math.random() - 0.5) * 0.22;
-        const speed = 1.3 + Math.random() * 3.6;
-        particles.push({
-          x, y, px: x, py: y,
-          vx: Math.cos(angle) * speed,
-          vy: Math.sin(angle) * speed,
-          alpha: 1,
-          decay: 0.013 + Math.random() * 0.011,
-          size: 1.5 + Math.random() * 1.7,
-          color: Math.random() > 0.3 ? base : '#FFF9EB'
-        });
+    function burst(x, y, withText = true, chosenPalette = null) {
+      const pal = chosenPalette || palettes[Math.floor(Math.random() * palettes.length)];
+      const styleRoll = Math.random();
+
+      // Soft warm sky flash
+      skyFlashes.push({ x, y, r: 10, maxR: 115, alpha: 0.28, color: pal[0] });
+
+      if (styleRoll < 0.36) {
+        // Style 1: Golden Willow (long drooping luminous trails + twinkle)
+        const count = 64;
+        for (let i = 0; i < count; i++) {
+          const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.14;
+          const speed = 1.4 + Math.random() * 3.6;
+          particles.push({
+            x, y, px: x, py: y,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            alpha: 1,
+            decay: 0.0085 + Math.random() * 0.006,
+            gravity: 0.048,
+            drag: 0.968,
+            size: 1.4 + Math.random() * 1.2,
+            color: i % 3 === 0 ? '#FFF9E8' : pal[0],
+            twinkle: true
+          });
+        }
+      } else if (styleRoll < 0.72) {
+        // Style 2: Double-Ring Hanabi (bright inner core + wide outer chrysanthemum)
+        const outer = 58;
+        for (let i = 0; i < outer; i++) {
+          const angle = (Math.PI * 2 * i) / outer + (Math.random() - 0.5) * 0.08;
+          const speed = 2.8 + Math.random() * 1.8;
+          particles.push({
+            x, y, px: x, py: y,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            alpha: 1,
+            decay: 0.011 + Math.random() * 0.008,
+            gravity: 0.032,
+            drag: 0.965,
+            size: 1.6 + Math.random() * 1.3,
+            color: i % 4 === 0 ? pal[2] : pal[0],
+            twinkle: i % 2 === 0
+          });
+        }
+        const inner = 26;
+        for (let i = 0; i < inner; i++) {
+          const angle = (Math.PI * 2 * i) / inner;
+          const speed = 1.2 + Math.random() * 0.9;
+          particles.push({
+            x, y, px: x, py: y,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            alpha: 1,
+            decay: 0.014 + Math.random() * 0.008,
+            gravity: 0.024,
+            drag: 0.96,
+            size: 1.5,
+            color: pal[1],
+            twinkle: false
+          });
+        }
+      } else {
+        // Style 3: Soft Heart / Star Sparkle Burst
+        const count = 48;
+        for (let i = 0; i < count; i++) {
+          const t = (Math.PI * 2 * i) / count;
+          const hx = 16 * Math.pow(Math.sin(t), 3);
+          const hy = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
+          const scale = 0.16 + Math.random() * 0.035;
+          particles.push({
+            x, y, px: x, py: y,
+            vx: hx * scale,
+            vy: hy * scale,
+            alpha: 1,
+            decay: 0.01 + Math.random() * 0.007,
+            gravity: 0.022,
+            drag: 0.968,
+            size: 1.7 + Math.random() * 1.1,
+            color: i % 3 === 0 ? '#FFF7EC' : pal[1],
+            twinkle: true
+          });
+        }
       }
+
       if (withText) dropWish(x, y);
+    }
+
+    function launchRocket(targetX, targetY, withText = true) {
+      const w = skyBox.clientWidth || 360;
+      const h = skyBox.clientHeight || 320;
+      const startX = w * (0.3 + Math.random() * 0.4);
+      const startY = h - 8;
+      const pal = palettes[Math.floor(Math.random() * palettes.length)];
+      rockets.push({
+        x: startX,
+        y: startY,
+        px: startX,
+        py: startY,
+        tx: targetX,
+        ty: targetY,
+        progress: 0,
+        speed: 0.042 + Math.random() * 0.018,
+        withText,
+        pal
+      });
     }
 
     function salvo(n = 4) {
       const w = skyBox.clientWidth || 360;
-      const h = skyBox.clientHeight || 256;
+      const h = skyBox.clientHeight || 320;
       for (let i = 0; i < n; i++) {
         setTimeout(() => {
-          burst(w * (0.2 + Math.random() * 0.6), h * (0.22 + Math.random() * 0.44), i < 3);
-        }, i * 360);
+          launchRocket(
+            w * (0.18 + Math.random() * 0.64),
+            h * (0.16 + Math.random() * 0.38),
+            i < 3
+          );
+        }, i * 340);
       }
     }
 
     skyBox.addEventListener('click', (e) => {
       if (e.target.id === 'salvoBtn') return;
       const r = skyBox.getBoundingClientRect();
-      playTone(580 + Math.random() * 260, 880 + Math.random() * 240, 0.16);
-      burst(e.clientX - r.left, e.clientY - r.top, true);
+      playTone(540 + Math.random() * 240, 880 + Math.random() * 260, 0.18);
+      launchRocket(e.clientX - r.left, e.clientY - r.top, true);
     });
 
     document.getElementById('salvoBtn').addEventListener('click', () => {
-      playTone(660, 990, 0.22);
-      salvo(5);
+      playTone(660, 1046, 0.24);
+      salvo(6);
     });
 
     const wishInput = document.getElementById('wishInput');
@@ -1384,19 +1501,84 @@
       if (fwCanvas.width > 0) {
         const w = skyBox.clientWidth;
         const h = skyBox.clientHeight;
-        fwCtx.clearRect(0, 0, w, h);
+
+        // Silky persistence fade for luminous long-exposure trails
+        fwCtx.globalCompositeOperation = 'source-over';
+        fwCtx.fillStyle = 'rgba(22, 13, 30, 0.18)';
+        fwCtx.fillRect(0, 0, w, h);
+
+        // Subtle twinkling background stars
+        for (let i = 0; i < bgStars.length; i++) {
+          const s = bgStars[i];
+          s.phase += s.speed;
+          const a = 0.2 + 0.45 * (0.5 + 0.5 * Math.sin(s.phase));
+          fwCtx.fillStyle = `rgba(255, 244, 224, ${a.toFixed(2)})`;
+          fwCtx.beginPath();
+          fwCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          fwCtx.fill();
+        }
+
+        // Additive glow for fireworks & flashes
+        fwCtx.globalCompositeOperation = 'lighter';
+
+        // Soft sky flashes
+        for (let i = skyFlashes.length - 1; i >= 0; i--) {
+          const f = skyFlashes[i];
+          f.r += 4.5;
+          f.alpha *= 0.88;
+          if (f.alpha < 0.01) { skyFlashes.splice(i, 1); continue; }
+          const g = fwCtx.createRadialGradient(f.x, f.y, 0, f.x, f.y, f.r);
+          g.addColorStop(0, f.color);
+          g.addColorStop(1, 'rgba(0,0,0,0)');
+          fwCtx.save();
+          fwCtx.globalAlpha = f.alpha;
+          fwCtx.fillStyle = g;
+          fwCtx.beginPath();
+          fwCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          fwCtx.fill();
+          fwCtx.restore();
+        }
+
+        // Rising rockets
+        for (let i = rockets.length - 1; i >= 0; i--) {
+          const rk = rockets[i];
+          rk.px = rk.x;
+          rk.py = rk.y;
+          rk.progress += rk.speed;
+          const ease = 1 - Math.pow(1 - Math.min(1, rk.progress), 2.2);
+          rk.x = rk.x + (rk.tx - rk.x) * 0.14;
+          rk.y = (h - 8) + (rk.ty - (h - 8)) * ease;
+
+          fwCtx.strokeStyle = '#FFE4A8';
+          fwCtx.lineWidth = 2.2;
+          fwCtx.lineCap = 'round';
+          fwCtx.beginPath();
+          fwCtx.moveTo(rk.px, rk.py);
+          fwCtx.lineTo(rk.x, rk.y);
+          fwCtx.stroke();
+
+          if (rk.progress >= 1) {
+            burst(rk.tx, rk.ty, rk.withText, rk.pal);
+            rockets.splice(i, 1);
+          }
+        }
+
+        // Blooming particles with glow and twinkle
         for (let i = particles.length - 1; i >= 0; i--) {
           const p = particles[i];
           p.px = p.x;
           p.py = p.y;
           p.x += p.vx;
           p.y += p.vy;
-          p.vy += 0.04;
-          p.vx *= 0.982;
+          p.vy += p.gravity;
+          p.vx *= p.drag;
+          p.vy *= p.drag;
           p.alpha -= p.decay;
-          if (p.alpha <= 0) { particles.splice(i, 1); continue; }
+          if (p.alpha <= 0.01) { particles.splice(i, 1); continue; }
+
+          const flicker = p.twinkle && p.alpha < 0.55 ? (0.45 + Math.random() * 0.55) : 1;
           fwCtx.save();
-          fwCtx.globalAlpha = p.alpha;
+          fwCtx.globalAlpha = Math.max(0, p.alpha * flicker);
           fwCtx.strokeStyle = p.color;
           fwCtx.lineWidth = p.size;
           fwCtx.lineCap = 'round';
@@ -1404,6 +1586,12 @@
           fwCtx.moveTo(p.px, p.py);
           fwCtx.lineTo(p.x, p.y);
           fwCtx.stroke();
+
+          // Tiny glowing head dot
+          fwCtx.fillStyle = '#FFFFFF';
+          fwCtx.beginPath();
+          fwCtx.arc(p.x, p.y, p.size * 0.55, 0, Math.PI * 2);
+          fwCtx.fill();
           fwCtx.restore();
         }
       }
